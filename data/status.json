@@ -1,5 +1,5 @@
 {
-  "updated":"2026-12-06T23:45:22Z",
+  "updated":"2026-12-06T23:54:12Z",
   "overall":"degraded",
   "monitors":[
     {
@@ -12,7 +12,7 @@
       "port":null,
       "status":"up",
       "down_since":null,
-      "latency_ms":218,
+      "latency_ms":162,
       "message":"HTTP 200",
       "server":"cloudflare",
       "tls":{
@@ -24,7 +24,7 @@
       },
       "host_telemetry":null,
       "heartbeat_age_s":null,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":99.97,
@@ -88,12 +88,12 @@
         "min":65,
         "max":4155,
         "stddev":172.6,
-        "streak":1558,
-        "streak_hours":129.8,
+        "streak":1559,
+        "streak_hours":129.9,
         "nines":"3.59 nines (99.97%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
-        "sparkline_24h":"\u2587\u2584\u2584\u2585\u2582\u2584\u2582\u2586\u2585\u2586\u2585\u2582\u2584\u2587\u2584\u2588 \u2584\u2586\u2587\u2585\u2586\u2586\u2585",
-        "histogram":"  < 100ms    [                         ]   45 (  1.2%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588                  ] 1193 ( 30.8%)\n  200-500ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588         ] 2515 ( 65.0%)\n  >= 500ms   [                         ]  115 (  3.0%)",
+        "sparkline_24h":"\u2584\u2584\u2585\u2582\u2584\u2582\u2586\u2585\u2586\u2585\u2582\u2584\u2587\u2584\u2588 \u2584\u2586\u2587\u2585\u2586\u2586\u2585\u2583",
+        "histogram":"  < 100ms    [                         ]   45 (  1.2%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588                  ] 1194 ( 30.9%)\n  200-500ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588         ] 2514 ( 65.0%)\n  >= 500ms   [                         ]  115 (  3.0%)",
         "sample_count":3869
       }
     },
@@ -107,7 +107,7 @@
       "port":null,
       "status":"up",
       "down_since":null,
-      "latency_ms":122,
+      "latency_ms":73,
       "message":"HTTP 302",
       "server":"cloudflare",
       "tls":{
@@ -119,7 +119,7 @@
       },
       "host_telemetry":null,
       "heartbeat_age_s":null,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":99.95,
@@ -183,12 +183,12 @@
         "min":40,
         "max":2823,
         "stddev":101.6,
-        "streak":1558,
-        "streak_hours":129.8,
+        "streak":1559,
+        "streak_hours":129.9,
         "nines":"3.29 nines (99.95%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
-        "sparkline_24h":"\u2582\u2583 \u2582 \u2582\u2582\u2583\u2582\u2582\u2582 \u2588\u2582\u2582\u2582 \u2582\u2582\u2583\u2583\u2582\u2583\u2582",
-        "histogram":"  < 100ms    [\u2588\u2588\u2588\u2588\u2588                    ]  828 ( 21.4%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588        ] 2639 ( 68.2%)\n  200-500ms  [\u2588\u2588                       ]  376 (  9.7%)\n  >= 500ms   [                         ]   24 (  0.6%)",
+        "sparkline_24h":"\u2583 \u2582 \u2582\u2582\u2583\u2582\u2582\u2582 \u2588\u2582\u2582\u2582 \u2582\u2582\u2583\u2583\u2582\u2583\u2582 ",
+        "histogram":"  < 100ms    [\u2588\u2588\u2588\u2588\u2588                    ]  829 ( 21.4%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588        ] 2638 ( 68.2%)\n  200-500ms  [\u2588\u2588                       ]  376 (  9.7%)\n  >= 500ms   [                         ]   24 (  0.6%)",
         "sample_count":3869
       }
     },
@@ -202,7 +202,7 @@
       "port":null,
       "status":"up",
       "down_since":null,
-      "latency_ms":119,
+      "latency_ms":89,
       "message":"HTTP 302",
       "server":"cloudflare",
       "tls":{
@@ -214,7 +214,7 @@
       },
       "host_telemetry":null,
       "heartbeat_age_s":null,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":99.97,
@@ -278,11 +278,11 @@
         "min":36,
         "max":2378,
         "stddev":99.1,
-        "streak":2571,
-        "streak_hours":214.2,
+        "streak":2572,
+        "streak_hours":214.3,
         "nines":"3.59 nines (99.97%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
-        "sparkline_24h":"\u2585\u2585\u2587\u2585\u2584\u2583\u2583\u2583\u2585\u2586\u2585\u2582\u2586\u2586\u2585\u2586 \u2584\u2586\u2584\u2586\u2587\u2588\u2585",
+        "sparkline_24h":"\u2585\u2587\u2585\u2584\u2583\u2583\u2583\u2585\u2586\u2585\u2582\u2586\u2586\u2585\u2586 \u2584\u2586\u2584\u2586\u2587\u2588\u2585\u2583",
         "histogram":"  < 100ms    [\u2588\u2588\u2588\u2588\u2588                    ]  788 ( 20.4%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588        ] 2714 ( 70.2%)\n  200-500ms  [\u2588\u2588                       ]  337 (  8.7%)\n  >= 500ms   [                         ]   29 (  0.7%)",
         "sample_count":3869
       }
@@ -297,7 +297,7 @@
       "port":null,
       "status":"up",
       "down_since":null,
-      "latency_ms":197,
+      "latency_ms":122,
       "message":"HTTP 200",
       "server":"cloudflare",
       "tls":{
@@ -309,7 +309,7 @@
       },
       "host_telemetry":null,
       "heartbeat_age_s":null,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":100.0,
@@ -377,7 +377,7 @@
         "streak_hours":322.4,
         "nines":"5+ nines (100%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
-        "sparkline_24h":"\u2585\u2582\u2583\u2584\u2583\u2582\u2583\u2587\u2583\u2586\u2584\u2582\u2584\u2585 \u2583 \u2584\u2585\u2585\u2585\u2588\u2587\u2583",
+        "sparkline_24h":"\u2582\u2583\u2584\u2583\u2582\u2583\u2587\u2583\u2586\u2584\u2582\u2584\u2585 \u2583 \u2584\u2585\u2585\u2585\u2588\u2587\u2583 ",
         "histogram":"  < 100ms    [                         ]   31 (  0.8%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588                    ]  912 ( 23.6%)\n  200-500ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588       ] 2794 ( 72.2%)\n  >= 500ms   [                         ]  132 (  3.4%)",
         "sample_count":3869
       }
@@ -392,7 +392,7 @@
       "port":null,
       "status":"up",
       "down_since":null,
-      "latency_ms":169,
+      "latency_ms":185,
       "message":"HTTP 200",
       "server":"cloudflare",
       "tls":{
@@ -404,7 +404,7 @@
       },
       "host_telemetry":null,
       "heartbeat_age_s":null,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":99.97,
@@ -468,11 +468,11 @@
         "min":49,
         "max":2903,
         "stddev":127.8,
-        "streak":1558,
-        "streak_hours":129.8,
+        "streak":1559,
+        "streak_hours":129.9,
         "nines":"3.59 nines (99.97%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
-        "sparkline_24h":"\u2586\u2583\u2584\u2587\u2582\u2582\u2583\u2588\u2584\u2585\u2584 \u2586\u2585\u2582\u2586 \u2586\u2584\u2585\u2585\u2586\u2584\u2584",
+        "sparkline_24h":"\u2583\u2584\u2587\u2582\u2582\u2583\u2588\u2584\u2585\u2584 \u2586\u2585\u2582\u2586 \u2586\u2584\u2585\u2585\u2586\u2584\u2584\u2584",
         "histogram":"  < 100ms    [                         ]   98 (  2.5%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588                 ] 1390 ( 35.9%)\n  200-500ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588           ] 2293 ( 59.3%)\n  >= 500ms   [                         ]   87 (  2.2%)",
         "sample_count":3869
       }
@@ -487,7 +487,7 @@
       "port":null,
       "status":"up",
       "down_since":null,
-      "latency_ms":178,
+      "latency_ms":139,
       "message":"HTTP 200",
       "server":"cloudflare",
       "tls":{
@@ -499,7 +499,7 @@
       },
       "host_telemetry":null,
       "heartbeat_age_s":null,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":99.97,
@@ -563,11 +563,11 @@
         "min":56,
         "max":6005,
         "stddev":202.2,
-        "streak":1558,
-        "streak_hours":129.8,
+        "streak":1559,
+        "streak_hours":129.9,
         "nines":"3.59 nines (99.97%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
-        "sparkline_24h":"\u2583\u2583\u2582\u2585   \u2584 \u2582\u2582 \u2588 \u2583\u2584 \u2583\u2584\u2583\u2584\u2583\u2582\u2582",
+        "sparkline_24h":"\u2583\u2582\u2585   \u2584 \u2582\u2582 \u2588 \u2583\u2584 \u2583\u2584\u2583\u2584\u2583\u2582\u2582 ",
         "histogram":"  < 100ms    [                         ]   42 (  1.1%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588                  ] 1160 ( 30.0%)\n  200-500ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588         ] 2552 ( 66.0%)\n  >= 500ms   [                         ]  114 (  2.9%)",
         "sample_count":3869
       }
@@ -582,7 +582,7 @@
       "port":null,
       "status":"up",
       "down_since":null,
-      "latency_ms":151,
+      "latency_ms":155,
       "message":"HTTP 200",
       "server":"cloudflare",
       "tls":{
@@ -594,10 +594,10 @@
       },
       "host_telemetry":null,
       "heartbeat_age_s":null,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
-      "uptime_30d":96.25,
+      "uptime_30d":96.28,
       "history":[
         1,
         1,
@@ -658,12 +658,12 @@
         "min":67,
         "max":6012,
         "stddev":199.7,
-        "streak":1040,
-        "streak_hours":86.7,
-        "nines":"1.43 nines (96.25%)",
+        "streak":1041,
+        "streak_hours":86.8,
+        "nines":"1.43 nines (96.28%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
-        "sparkline_24h":"       \u2582  \u2588             ",
-        "histogram":"  < 100ms    [                         ]  108 (  2.9%)\n  100-200ms  [\u2588\u2588\u2588\u2588                     ]  704 ( 18.9%)\n  200-500ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588       ] 2778 ( 74.6%)\n  >= 500ms   [                         ]  134 (  3.6%)",
+        "sparkline_24h":"      \u2582  \u2588              ",
+        "histogram":"  < 100ms    [                         ]  108 (  2.9%)\n  100-200ms  [\u2588\u2588\u2588\u2588                     ]  705 ( 18.9%)\n  200-500ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588       ] 2778 ( 74.6%)\n  >= 500ms   [                         ]  134 (  3.6%)",
         "sample_count":3869
       }
     },
@@ -677,7 +677,7 @@
       "port":null,
       "status":"up",
       "down_since":null,
-      "latency_ms":94,
+      "latency_ms":43,
       "message":"HTTP 200",
       "server":"GitHub.com",
       "tls":{
@@ -689,7 +689,7 @@
       },
       "host_telemetry":null,
       "heartbeat_age_s":null,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":100.0,
@@ -757,8 +757,8 @@
         "streak_hours":322.4,
         "nines":"5+ nines (100%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
-        "sparkline_24h":"\u2586\u2583\u2583\u2585  \u2583\u2585\u2585\u2588\u2585 \u2583\u2587 \u2585 \u2584\u2584\u2586\u2583\u2586\u2586\u2583",
-        "histogram":"  < 100ms    [\u2588\u2588\u2588\u2588\u2588\u2588                   ]  981 ( 25.4%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588         ] 2491 ( 64.4%)\n  200-500ms  [\u2588\u2588                       ]  384 (  9.9%)\n  >= 500ms   [                         ]   13 (  0.3%)",
+        "sparkline_24h":"\u2583\u2583\u2585  \u2583\u2585\u2585\u2588\u2585 \u2583\u2587 \u2585 \u2584\u2584\u2586\u2583\u2586\u2586\u2583 ",
+        "histogram":"  < 100ms    [\u2588\u2588\u2588\u2588\u2588\u2588                   ]  982 ( 25.4%)\n  100-200ms  [\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588         ] 2490 ( 64.4%)\n  200-500ms  [\u2588\u2588                       ]  384 (  9.9%)\n  >= 500ms   [                         ]   13 (  0.3%)",
         "sample_count":3869
       }
     },
@@ -773,16 +773,16 @@
       "status":"up",
       "down_since":null,
       "latency_ms":null,
-      "message":"last heartbeat 21s ago",
+      "message":"last heartbeat 252s ago",
       "server":null,
       "tls":null,
       "host_telemetry":{
         "os":"Fedora Linux (x86_64)",
         "hostname":"prime",
-        "uptime":"31d 21h 7m",
+        "uptime":"31d 21h 12m",
         "load":[
-          0.0,
-          0.02,
+          0.01,
+          0.03,
           0.0
         ],
         "cpu_count":24,
@@ -796,12 +796,12 @@
           "total_gb":31.0,
           "used_gb":3.6,
           "free_gb":27.5,
-          "pct":11.4
+          "pct":11.5
         },
         "vpn":{}
       },
-      "heartbeat_age_s":21,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "heartbeat_age_s":252,
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":99.97,
@@ -865,7 +865,7 @@
         "min":null,
         "max":null,
         "stddev":null,
-        "streak":1377,
+        "streak":1378,
         "streak_hours":114.8,
         "nines":"3.59 nines (99.97%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
@@ -885,17 +885,17 @@
       "status":"up",
       "down_since":null,
       "latency_ms":null,
-      "message":"last heartbeat 20s ago",
+      "message":"last heartbeat 251s ago",
       "server":null,
       "tls":null,
       "host_telemetry":{
         "os":"Debian Linux (x86_64)",
         "hostname":"taco",
-        "uptime":"6d 7h 24m",
+        "uptime":"6d 7h 28m",
         "load":[
-          0.22,
-          0.15,
-          0.07
+          0.07,
+          0.12,
+          0.09
         ],
         "cpu_count":24,
         "disk":{
@@ -912,8 +912,8 @@
         },
         "vpn":{}
       },
-      "heartbeat_age_s":20,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "heartbeat_age_s":251,
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":100.0,
@@ -997,7 +997,7 @@
       "status":"down",
       "down_since":"2026-12-06T04:43:14Z",
       "latency_ms":null,
-      "message":"stale heartbeat (69921s ago, max 900s)",
+      "message":"stale heartbeat (70451s ago, max 900s)",
       "server":null,
       "tls":null,
       "host_telemetry":{
@@ -1024,11 +1024,11 @@
         },
         "vpn":{}
       },
-      "heartbeat_age_s":69921,
-      "checked_at":"2026-12-06T23:45:22Z",
-      "uptime_24h":17.27,
-      "uptime_7d":77.35,
-      "uptime_30d":90.49,
+      "heartbeat_age_s":70451,
+      "checked_at":"2026-12-06T23:54:12Z",
+      "uptime_24h":16.55,
+      "uptime_7d":77.22,
+      "uptime_30d":90.46,
       "history":[
         0,
         0,
@@ -1091,7 +1091,7 @@
         "stddev":null,
         "streak":0,
         "streak_hours":0.0,
-        "nines":"1.02 nines (90.49%)",
+        "nines":"1.02 nines (90.46%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2584                   ",
         "sparkline_24h":"\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
         "histogram":"  No latency data available.",
@@ -1109,17 +1109,17 @@
       "status":"up",
       "down_since":null,
       "latency_ms":null,
-      "message":"last heartbeat 21s ago",
+      "message":"last heartbeat 251s ago",
       "server":null,
       "tls":null,
       "host_telemetry":{
         "os":"Debian Linux (x86_64)",
         "hostname":"Pizza",
-        "uptime":"10d 10h 27m",
+        "uptime":"10d 10h 32m",
         "load":[
-          1.04,
-          1.05,
-          1.0
+          1.16,
+          1.06,
+          1.01
         ],
         "cpu_count":64,
         "disk":{
@@ -1132,12 +1132,12 @@
           "total_gb":125.6,
           "used_gb":9.5,
           "free_gb":116.1,
-          "pct":7.5
+          "pct":7.6
         },
         "vpn":{}
       },
-      "heartbeat_age_s":21,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "heartbeat_age_s":251,
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":99.95,
@@ -1201,8 +1201,8 @@
         "min":null,
         "max":null,
         "stddev":null,
-        "streak":1376,
-        "streak_hours":114.7,
+        "streak":1377,
+        "streak_hours":114.8,
         "nines":"3.29 nines (99.95%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
         "sparkline_24h":"\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
@@ -1221,17 +1221,17 @@
       "status":"up",
       "down_since":null,
       "latency_ms":null,
-      "message":"last heartbeat 21s ago",
+      "message":"last heartbeat 251s ago",
       "server":null,
       "tls":null,
       "host_telemetry":{
         "os":"Debian Linux (x86_64)",
         "hostname":"Sushi",
-        "uptime":"25d 23h 50m",
+        "uptime":"25d 23h 55m",
         "load":[
-          67.67,
-          67.06,
-          53.71
+          69.42,
+          68.02,
+          57.79
         ],
         "cpu_count":128,
         "disk":{
@@ -1242,14 +1242,14 @@
         },
         "mem":{
           "total_gb":125.6,
-          "used_gb":81.6,
-          "free_gb":44.0,
-          "pct":65.0
+          "used_gb":85.5,
+          "free_gb":40.1,
+          "pct":68.0
         },
         "vpn":{}
       },
-      "heartbeat_age_s":21,
-      "checked_at":"2026-12-06T23:45:22Z",
+      "heartbeat_age_s":251,
+      "checked_at":"2026-12-06T23:54:12Z",
       "uptime_24h":100.0,
       "uptime_7d":100.0,
       "uptime_30d":99.97,
@@ -1313,8 +1313,8 @@
         "min":null,
         "max":null,
         "stddev":null,
-        "streak":1376,
-        "streak_hours":114.7,
+        "streak":1377,
+        "streak_hours":114.8,
         "nines":"3.59 nines (99.97%)",
         "bar_24h":"\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588",
         "sparkline_24h":"\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
@@ -1416,9 +1416,9 @@
     },
     {
       "monitor":"DIG",
-      "start":"2026-11-06T23:45:58Z",
+      "start":"2026-11-06T23:55:05Z",
       "end":"2026-11-07T23:47:11Z",
-      "duration_min":1441.2
+      "duration_min":1432.1
     }
   ]
 }
