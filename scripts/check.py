@@ -909,10 +909,10 @@ TLS Details:                   {tls_info_str}
     {overall_msg} &mdash; checks run every 5 minutes via GitHub Actions. Click any service below for telemetry and diagnostics.
   </blockquote>
 
-{machine_snapshot(monitors)}
   <h2>Monitors</h2>
   <p><small>24-hour timeline (1 segment = 1 hour &middot; █ 100% up &middot; ▄ degraded &middot; &nbsp; outage)</small></p>
 {cards_html}
+{machine_snapshot(monitors)}
 {incidents_html}
   <hr>
   <p><small>Last updated: <time id="last-updated" datetime="{iso_str}">{fallback_str}</time></small></p>
