@@ -23,10 +23,9 @@ The dashboard computes uptime and incidents from those samples.
 It never reads old Git commits.
 
 Machines still send a heartbeat every five minutes through the GitHub Contents API.
-The first snapshot records the previous branch tip in `data/.baseline` to preserve all earlier commits.
-Each new snapshot has this same parent, so only the latest snapshot and subsequent heartbeats accumulate above it.
-The monitor fetches the current tree and its fixed parent with shallow Git fetches.
-The branch grows temporarily between checks.
+The monitor fetches only the current tree and publishes it as a single parentless commit.
+Each heartbeat adds a temporary commit until the next successful monitor run.
+The rolling 30-day history lives in the snapshot itself.
 The number of uploads and scheduled workflow runs stays the same.
 No machine needs a new token or a cron change.
 

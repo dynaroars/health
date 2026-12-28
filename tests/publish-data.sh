@@ -17,10 +17,6 @@ mkdir data
 echo old > data/history.json
 echo old > data/status.json
 bash "$script"
-git fetch --depth=1 origin refs/heads/data
-git switch -q --detach FETCH_HEAD
-initial=$(git rev-parse HEAD)
-bash "$script"
 git clone -q --branch data --depth=1 "file://$tmp/remote" "$tmp/server"
 git fetch --depth=1 origin refs/heads/data
 git switch -q --detach FETCH_HEAD
@@ -36,19 +32,17 @@ remote() { git --git-dir="$tmp/remote" "$@"; }
 test "$(remote show data:data/heartbeats/prime.json)" = fresh
 test "$(remote show data:data/history.json)" = updated
 test "$(remote show data:data/status.json)" = updated
-test "$(remote rev-list --count data)" = 2
-test "$(remote rev-parse data^)" = "$initial"
+test "$(remote rev-list --count data)" = 1
 # A stale monitor must not replace a newer history file.
 echo stale > data/history.json
 if bash "$script"; then exit 1; fi
 test "$(remote show data:data/history.json)" = updated
 
-# A fresh shallow checkout must be able to fetch the original parent.
+# A fresh shallow checkout must also preserve the heartbeat and publish a single commit.
 git clone -q --branch data --depth=1 "file://$tmp/remote" "$tmp/next"
 cd "$tmp/next"
 echo next > data/history.json
 bash "$script"
-test "$(remote rev-list --count data)" = 2
-test "$(remote rev-parse data^)" = "$initial"
+test "$(remote rev-list --count data)" = 1
 test "$(remote show data:data/history.json)" = next
 test "$(remote show data:data/heartbeats/prime.json)" = fresh
