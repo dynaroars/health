@@ -26,6 +26,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Verify the collector with the installer key
+        run: |
+          sh -n scripts/install.sh
+          sed -n '/^-----BEGIN PUBLIC KEY-----$/,/^-----END PUBLIC KEY-----$/p' scripts/install.sh > "$RUNNER_TEMP/public.pem"
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/public.pem" -signature scripts/heartbeat.sig scripts/heartbeat.py
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -90,6 +96,7 @@ jobs:
         run: |
           mkdir -p _site/files
           cp index.html _site/
+          cp scripts/install.sh scripts/heartbeat.py scripts/heartbeat.sig _site/
           cp files/org.css _site/files/
 
       - name: Upload Pages artifact

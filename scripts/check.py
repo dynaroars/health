@@ -21,6 +21,7 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from html import escape
 from urllib.parse import urlsplit
 
 import yaml
@@ -573,6 +574,9 @@ def monitor_warnings(m: dict) -> list[str]:
     disk = (m.get("host_telemetry") or {}).get("disk")
     if disk and disk.get("pct", 0) >= DISK_WARN_PCT:
         warnings.append(f"disk {round(disk['pct'])}% full")
+    scratch = (m.get("host_telemetry") or {}).get("scratch")
+    if m["status"] == "up" and scratch and scratch.get("pct", 0) >= DISK_WARN_PCT:
+        warnings.append(f"/scratch {round(scratch['pct'])}% full")
     tls = m.get("tls")
     if tls and tls.get("days_left") is not None and tls["days_left"] < TLS_WARN_DAYS:
         warnings.append(f"certificate expires in {tls['days_left']} days")
@@ -615,6 +619,56 @@ def format_load_status(load: list[float] | None, cpu_count: int | None) -> tuple
     summary_html = f" <small style='{style}'>({pct}% load &middot; {cat})</small>"
     detail_str = f"~{pct}% capacity ({desc})"
     return (summary_html, detail_str)
+
+
+def machine_snapshot(monitors: list[dict]) -> str:
+    rows = []
+    for m in monitors:
+        if m["type"] != "heartbeat":
+            continue
+        ht = (m.get("host_telemetry") or {}) if m["status"] == "up" else {}
+        scratch = ht.get("scratch")
+        disk = f"{scratch['free_gb']:,} GiB ({scratch['pct']}% used)" if scratch else "—"
+        age = m.get("heartbeat_age_s")
+        seen = "Offline" if m["status"] != "up" else "—"
+        if age is not None and m["status"] == "up":
+            seen = f"{age // 60} min ago" if age >= 60 else "<1 min ago"
+        for gpu in ht.get("gpus") or [{}]:
+            model = f"{gpu['index']} · {gpu['name']}" if gpu else "—"
+            free, total = gpu.get("free_mib"), gpu.get("total_mib")
+            memory = "—"
+            if free is not None and total:
+                memory = f"{free / 1024:.1f} / {total / 1024:.1f} GiB"
+            util = f"{gpu['util']}%" if gpu.get("util") is not None else "—"
+            cells = [m["name"], model, memory, util, disk, seen]
+            rows.append("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in cells) + "</tr>")
+    if not rows:
+        return ""
+    table = f"""
+  <div class="snapshot">
+    <table>
+      <thead><tr><th>Server</th><th>GPU</th><th>VRAM free / total</th>
+        <th>GPU use</th><th>/scratch free</th><th>Heartbeat at check</th></tr></thead>
+      <tbody>{''.join(rows)}</tbody>
+    </table>
+  </div>
+  <p><small>Missing readings appear as a dash. A GPU at 0% may still have memory in use.</small></p>"""
+    if not any("gpus" in (m.get("host_telemetry") or {}) for m in monitors):
+        table = "<p>Waiting for the first GPU and disk readings from the updated collector.</p>"
+    return f"""
+  <h2>GPU and disk snapshot</h2>
+  {table}
+  <details id="install">
+    <summary>Install or update monitoring on a lab server</summary>
+    <p>Run once per server in the account that runs the current heartbeat, without sudo.
+    The installer detects the hostname and reuses the token from a standard cron entry.
+    For a new installation, ask the lab administrator for a repository token.</p>
+    <code id="command">curl -fsSL https://health.roars.dev/install.sh | sh</code>
+    <button type="button" id="copy" hidden>Copy</button>
+    <p>Every five minutes, cron checks for signed updates and publishes hardware and usage statistics here.
+    <a href="install.sh">Inspect the installer</a> or
+    <a href="https://github.com/dynaroars/health#vpn-only-machines-heartbeat-monitors">read the setup instructions</a>.</p>
+  </details>"""
 
 
 def render_html(status: dict) -> str:
@@ -720,9 +774,9 @@ def render_html(status: dict) -> str:
     <summary>{summary_line}</summary>
     <pre><code>=== 🖥️ Host & Platform Information ===
 Description:     {desc_str or 'n/a'}
-Hostname:        {hostname_val}
-Platform / OS:   {os_val}
-System Uptime:   {uptime_val}{vpn_val}
+Hostname:        {escape(hostname_val)}
+Platform / OS:   {escape(os_val)}
+System Uptime:   {escape(uptime_val)}{escape(vpn_val)}
 Last Heartbeat:  {m.get('message', 'n/a')}
 
 === ⚡ Hardware & Resource Telemetry ===
@@ -775,7 +829,7 @@ Sparkline (24h):               {spark}
 Description:                   {desc_str or 'n/a'}
 Target URL:                    {target_str}
 HTTP Status:                   {m.get('message', 'n/a')}
-Server Header:                 {server_str}
+Server Header:                 {escape(server_str)}
 TLS Details:                   {tls_info_str}
 
 === 🛠️ Diagnostic CLI ===
@@ -831,6 +885,7 @@ TLS Details:                   {tls_info_str}
     {overall_msg} &mdash; checks run every 5 minutes via GitHub Actions. Click any service below for telemetry and diagnostics.
   </blockquote>
 
+{machine_snapshot(monitors)}
   <h2>Monitors</h2>
   <p><small>24-hour timeline (1 segment = 1 hour &middot; █ 100% up &middot; ▄ degraded &middot; &nbsp; outage)</small></p>
 {cards_html}
@@ -838,6 +893,19 @@ TLS Details:                   {tls_info_str}
   <hr>
   <p><small>Last updated: <time id="last-updated" datetime="{iso_str}">{fallback_str}</time></small></p>
   <script>
+    const copy = document.getElementById("copy");
+    if (location.hash === "#install" && copy) document.getElementById("install").open = true;
+    if (copy && navigator.clipboard) {{
+      copy.hidden = false;
+      copy.onclick = async () => {{
+        try {{
+          await navigator.clipboard.writeText(document.getElementById("command").textContent);
+          copy.textContent = "Copied";
+        }} catch {{
+          copy.textContent = "Select and copy manually";
+        }}
+      }};
+    }}
     const el = document.getElementById("last-updated");
     if (el) el.textContent = new Date(el.dateTime).toLocaleString();
   </script>

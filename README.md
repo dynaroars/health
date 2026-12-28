@@ -124,37 +124,39 @@ monitors:
 
 ## VPN-only machines (heartbeat monitors)
 
-For machines GitHub Actions can't reach directly — behind a VPN, NAT, or a
-firewall with no public inbound port — flip the check around: the machine
-periodically tells GitHub it's alive, instead of GitHub trying to reach the
-machine.
+On Prime, Taco, Boba, Pizza, or Sushi, run the [installer](https://health.roars.dev/#install) once as the user who owns the existing cron job.
+Use a dedicated unprivileged account for a new installation.
+The server needs Python 3, curl, OpenSSL, flock, and a running cron service.
 
-1. **Create a fine-grained GitHub Personal Access Token**
-   (Settings → Developer settings → Personal access tokens → Fine-grained
-   tokens) scoped to **only this repository**, with **Contents: Read and
-   write** permission and nothing else. Don't use a classic PAT — those
-   can't be scoped to a single repo.
-2. **Branch-protect `main`** (Settings → Branches → Add rule, pattern `main`,
-   require a pull request before merging). This token has repo-wide
-   `contents: write`, so without branch protection it could technically also
-   push straight to `main`; protecting `main` means it can only ever land
-   commits on the unprotected, disposable `data` branch — exactly the
-   permission the heartbeat actually needs, and no more.
-3. On the machine, install the token and a crontab entry:
-   ```bash
-   crontab -e
-   # every 5 minutes, matching the monitor's default max_age of 900s
-   */5 * * * * GH_TOKEN=github_pat_xxx REPO=dynaroars/stats /usr/bin/python3 /path/to/scripts/heartbeat.py taco
-   ```
-   `scripts/heartbeat.py` is stdlib-only (`urllib`), so no venv/pip is needed
-   on the monitored machine itself.
-4. Add a matching `type: heartbeat` entry to `config/monitors.yml` (see
-   above) with the same `slug`.
+```sh
+curl -fsSL https://health.roars.dev/install.sh | sh
+```
 
-If a heartbeat is missed once (network blip, cron didn't fire), the default
-`max_age` of 900s (3x the 5-minute interval) absorbs it without flapping the
-dashboard. `heartbeat.py` itself doesn't retry on failure — it's cheap to
-just wait for the next cron tick.
+The installer detects the hostname and replaces the standard five-minute heartbeat entry after a successful upload.
+It preserves unrelated cron entries and stops if it finds a custom heartbeat command.
+Check other accounts for older jobs to avoid duplicate uploads.
+A new installation prompts for a fine-grained GitHub token scoped to `dynaroars/health` with Contents read and write access.
+Protect `main` before distributing credentials because GitHub repository tokens can write to unprotected branches.
+The installer stores the token in `~/.local/share/roars-health/<slug>/token` with mode 0600.
+Replace that file when the token expires.
+
+Every five minutes the job downloads the collector over HTTPS, verifies changed code with the installed public key, and keeps it only after a successful heartbeat.
+If an update fails, cron runs the last working copy.
+The first install trusts the website, so inspect the installer before running it if needed.
+The dashboard publishes host statistics, including NVIDIA GPU memory and utilization when `nvidia-smi` works, and space on the filesystem containing `/scratch` when present.
+After 15 minutes without a heartbeat, the next dashboard build marks the host offline and hides its snapshot.
+
+To uninstall, remove the line ending in `# roars-health <slug>` with `crontab -e`, delete that host's directory, and revoke its token if unused elsewhere.
+
+### Publish a collector update
+
+After editing `scripts/heartbeat.py`, sign it on the maintainer machine and commit both files.
+Keep the signing key private and back it up separately.
+Changing the trusted key requires reinstalling the updater on each machine.
+
+```sh
+openssl dgst -sha256 -sign ~/.config/roars-health/signing.pem -out scripts/heartbeat.sig scripts/heartbeat.py
+```
 
 ## How the scheduled checks work
 
@@ -221,7 +223,7 @@ samples to see the uptime bar and percentages populate.
   `status.json` or `history.json` (both files are public, served straight
   to the browser).
 - The `heartbeat.py` fine-grained PAT lives only on the machine running it
-  (in its crontab/environment), never in this repo or in GitHub Actions
+  (in its private token file), never in this repo or in GitHub Actions
   secrets. It has `contents: write` on this repo, which is why **main should
   be branch-protected** before you hand that token to a machine (see "VPN-only
   machines" above) — that keeps the token's blast radius limited to the

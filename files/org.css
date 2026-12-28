@@ -160,3 +160,62 @@ pre {
     border: 2px solid darkgreen;
   }
 }
+
+.snapshot {
+  overflow-x: auto;
+}
+
+.snapshot table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.snapshot th, .snapshot td {
+  padding: .3em .7em .3em 0;
+  border-bottom: 1px solid #8886;
+}
+
+#command {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  body {
+    max-width: 94%;
+    overflow-wrap: anywhere;
+  }
+
+  .snapshot table, .snapshot tbody {
+    display: block;
+  }
+
+  .snapshot thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    overflow: hidden;
+  }
+
+  .snapshot tr {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    padding: .5em 0;
+    border-bottom: 1px solid #8886;
+  }
+
+  .snapshot td {
+    padding: 0;
+    border: none;
+  }
+
+  .snapshot td:first-child { font-weight: bold; }
+  .snapshot td:nth-child(2) { grid-column: 1 / -1; }
+  .snapshot td:nth-child(3)::before { content: "Free VRAM "; }
+  .snapshot td:nth-child(4)::before { content: "GPU use "; }
+  .snapshot td:nth-child(5) { grid-column: 1 / -1; }
+  .snapshot td:nth-child(5)::before { content: "/scratch free "; }
+  .snapshot td:last-child { grid-area: 1 / 2; }
+}

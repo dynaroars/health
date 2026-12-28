@@ -5,12 +5,12 @@
 Usage:
     python scripts/heartbeat.py <slug>
 
-Example crontab entry (every 5 minutes):
-    */5 * * * * GH_TOKEN=github_pat_xxx REPO=dynaroars/health /usr/bin/python3 /path/to/scripts/heartbeat.py prime
+Install from https://health.roars.dev/#install.
 """
 from __future__ import annotations
 
 import base64
+import csv
 import json
 import os
 import platform
@@ -47,6 +47,42 @@ def get_os_summary() -> str:
     return f"{platform.system()} ({machine})"
 
 
+def disk_usage(path: str) -> dict:
+    try:
+        total_d, used_d, free_d = shutil.disk_usage(path)
+        return {
+            "total_gb": round(total_d / (1024**3), 1),
+            "used_gb": round(used_d / (1024**3), 1),
+            "free_gb": round(free_d / (1024**3), 1),
+            "pct": round((used_d / total_d) * 100, 1) if total_d else 0,
+        }
+    except OSError:
+        return {}
+
+
+def gpu_usage() -> list[dict]:
+    try:
+        output = subprocess.check_output([
+            "nvidia-smi", "--query-gpu=index,name,memory.free,memory.total,utilization.gpu",
+            "--format=csv,noheader,nounits",
+        ], text=True, timeout=5, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return []
+
+    gpus = []
+    for row in csv.reader(output.splitlines(), skipinitialspace=True):
+        if len(row) != 5:
+            continue
+        index, name, free, total, util = row
+        gpus.append({
+            "index": index, "name": name,
+            "free_mib": int(free) if free.isdigit() else None,
+            "total_mib": int(total) if total.isdigit() else None,
+            "util": int(util) if util.isdigit() else None,
+        })
+    return gpus
+
+
 def get_system_telemetry() -> dict:
     os_str = get_os_summary()
     hostname = platform.node()
@@ -57,18 +93,6 @@ def get_system_telemetry() -> dict:
         load_avg = [round(load1, 2), round(load5, 2), round(load15, 2)]
     except Exception:
         load_avg = None
-
-    disk = {}
-    try:
-        total_d, used_d, free_d = shutil.disk_usage("/")
-        disk = {
-            "total_gb": round(total_d / (1024**3), 1),
-            "used_gb": round(used_d / (1024**3), 1),
-            "free_gb": round(free_d / (1024**3), 1),
-            "pct": round((used_d / total_d) * 100, 1) if total_d else 0,
-        }
-    except Exception:
-        pass
 
     mem = {}
     if os.path.exists("/proc/meminfo"):
@@ -135,7 +159,9 @@ def get_system_telemetry() -> dict:
         "uptime": uptime_str,
         "load": load_avg,
         "cpu_count": cpu_count,
-        "disk": disk,
+        "disk": disk_usage("/"),
+        "scratch": disk_usage("/scratch"),
+        "gpus": gpu_usage(),
         "mem": mem,
         "vpn": vpn,
     }
