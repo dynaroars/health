@@ -623,12 +623,9 @@ def format_load_status(load: list[float] | None, cpu_count: int | None) -> tuple
 
 
 def machine_snapshot(monitors: list[dict]) -> str:
-    columns = [
-        ("Server", ""), ("CPU load", "1 min / CPUs"), ("RAM", "used / total"),
-        ("Free on /", ""), ("GPU", "ID · model"), ("VRAM", "free / total"),
-        ("GPU use", ""), ("Uptime", ""), ("Heartbeat", "at check"),
-    ]
-    headers = "".join(f'<th scope="col">{label}<small>{hint}</small></th>' for label, hint in columns)
+    columns = ["Server", "CPU load", "RAM used", "Free on /", "GPU", "VRAM free",
+               "GPU use", "Uptime", "Last seen"]
+    headers = "".join(f'<th scope="col">{label}</th>' for label in columns)
     rows = []
     for m in monitors:
         if m["type"] != "heartbeat":
@@ -660,10 +657,9 @@ def machine_snapshot(monitors: list[dict]) -> str:
             util = f"{gpu['util']}%" if gpu.get("util") is not None else "—"
             values = [m["name"], cpu, ram, space, model, memory, util, uptime, seen]
             cells = []
-            for (label, hint), value in zip(columns, values):
-                title = f"{label} ({hint})" if hint else label
+            for label, value in zip(columns, values):
                 missing = ' class="missing"' if value == "—" else ""
-                cells.append(f'<td{missing} data-label="{title}">{escape(str(value))}</td>')
+                cells.append(f'<td{missing} data-label="{label}">{escape(str(value))}</td>')
             rows.append("<tr>" + "".join(cells) + "</tr>")
     if not rows:
         return ""
@@ -674,7 +670,8 @@ def machine_snapshot(monitors: list[dict]) -> str:
       <tbody>{''.join(rows)}</tbody>
     </table>
   </div>
-  <p><small>Compare the one-minute load average with the number of logical CPUs.
+  <p><small>CPU load shows the one-minute average / logical CPUs.
+  Last seen is relative to the latest check.
   A dash means no reading.
   A GPU at 0% may still have memory in use.</small></p>"""
     return f"""
