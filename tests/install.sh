@@ -27,7 +27,7 @@ cat > "$HOME/python3" <<'SH'
 #!/bin/sh
 set -eu
 if [ "$2" = - ]; then
-    sed 's|/tmp/health-heartbeat.log|'"$HOME"'/old.log|; s|/var/spool/cron|'"$HOME"'/spool|; s/socket.gethostname()/"Prime.lab"/; s|^cron_path = "|cron_path = "'"$HOME"':|' > "$HOME/installer.py"
+    sed 's|Path("/tmp")|Path.home()|; s|/tmp/health-heartbeat.log|'"$HOME"'/old.log|; s|/var/spool/cron|'"$HOME"'/spool|; s/socket.gethostname()/"Prime.lab"/; s|^cron_path = "|cron_path = "'"$HOME"':|' > "$HOME/installer.py"
     grep -Fq "cron_path = \"$HOME:" "$HOME/installer.py"
     shift 2
     /usr/bin/python3 -I "$HOME/installer.py" "$@"
@@ -82,8 +82,26 @@ cp "$HOME/original" "$HOME/spool/legacy"
 echo '*/5 * * * * GH_TOKEN=test_token python3 heartbeat.py prime' > "$HOME/spool/other"
 echo '# python3 heartbeat.py prime' > "$HOME/spool/inactive"
 cp "$HOME/spool/inactive" "$HOME/cron"
-sh scripts/install.sh --check | grep -q 'No heartbeat'
+sh scripts/install.sh --check > "$HOME/result"
+grep -q 'No heartbeat' "$HOME/result"
 sed 's/uid = os.geteuid()/uid = 0/' scripts/install.sh | sh -s -- --check > "$HOME/result"
 grep -q 'prime: legacy' "$HOME/result"
 grep -q 'prime: other' "$HOME/result"
 if grep -Eq 'test_token|inactive' "$HOME/result"; then exit 1; fi
+
+# Simulate a second login using the regular no-argument installer.
+cp "$HOME/cron" "$HOME/before"
+cp "$HOME/runs" "$HOME/uploads"
+owner=$(id -un)
+marker="$HOME/roars-health-$(id -u)"
+for evidence in "$marker" "$HOME/health-heartbeat.log"; do
+    touch "$evidence"
+    if sed 's/uid = os.geteuid()/uid = 65534/' scripts/install.sh | sh > "$HOME/result" 2>&1; then exit 1; fi
+    grep -Fq "came from $owner." "$HOME/result"
+    if grep -q 'repository token' "$HOME/result"; then exit 1; fi
+    cmp "$HOME/before" "$HOME/cron"
+    cmp "$HOME/uploads" "$HOME/runs"
+    touch -d '1 hour ago' "$evidence"
+done
+sed 's/uid = os.geteuid()/uid = 65534/' scripts/install.sh | sh -s -- --check > "$HOME/result"
+grep -q 'No recent' "$HOME/result"

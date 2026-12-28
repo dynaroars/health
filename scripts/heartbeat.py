@@ -257,6 +257,17 @@ def main() -> int:
             if e.code not in (409, 422) or attempt == attempts - 1:
                 raise
             time.sleep(random.uniform(1, 4) * (attempt + 1))
+    # Let another local login identify the sending account without publishing it.
+    marker = f"/tmp/roars-health-{os.geteuid()}"
+    try:
+        fd = os.open(marker, os.O_CREAT | os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        try:
+            if os.fstat(fd).st_uid == os.geteuid():
+                os.utime(fd)
+        finally:
+            os.close(fd)
+    except OSError:
+        pass
     print(f"heartbeat pushed for {slug} (load: {telemetry.get('load')}, uptime: {telemetry.get('uptime')})")
     return 0
 

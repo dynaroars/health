@@ -10,6 +10,7 @@ import pwd
 import re
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -60,18 +61,35 @@ if uid == 0:
         print("No matching heartbeat in local user crontabs.")
     sys.exit(0)
 
+def other_accounts():
+    # Inspect only file metadata. Ignore links, stale markers and mismatched UIDs.
+    tmp = Path("/tmp")
+    legacy = tmp / "health-heartbeat.log"
+    for path in [*tmp.glob("roars-health-[0-9]*"), legacy]:
+        try:
+            info = path.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_uid == uid:
+                continue
+            if path != legacy and path.name != f"roars-health-{info.st_uid}":
+                continue
+            owner = pwd.getpwuid(info.st_uid).pw_name
+        except (OSError, KeyError):
+            continue
+        if 0 <= time.time() - info.st_mtime < 900:
+            yield owner
+        elif path == legacy:
+            print(f"The old log belongs to {owner}, but it is stale.", flush=True)
+
+
 original = crontab()
 if not report(account, original):
-    print(f"No heartbeat in {account}'s crontab. Other users' crontabs are private.", flush=True)
-    try:
-        log = Path("/tmp/health-heartbeat.log").lstat()
-        owner = pwd.getpwuid(log.st_uid).pw_name
-    except (OSError, KeyError):
-        pass
-    else:
-        print(f"The old heartbeat log belongs to {owner}. This is a clue only.", flush=True)
-        if log.st_uid != uid and 0 <= time.time() - log.st_mtime < 900 and not check_only:
-            raise SystemExit(f"Recent activity under {owner}. Check that account before installing a second job.")
+    print(f"No heartbeat in {account}'s crontab.", flush=True)
+    owners = sorted(set(other_accounts()))
+    if owners:
+        print(f"Recent heartbeat on {slug} came from {', '.join(owners)}.", flush=True)
+        print(f"You are signed in as {account}. Run the installer as the heartbeat owner. No changes made.")
+        sys.exit(0 if check_only else 1)
+    print("No recent local owner information. Other users' crontabs are private.", flush=True)
     print("An administrator can run sudo sh install.sh --check on a reviewed local copy.", flush=True)
 if check_only:
     sys.exit(0)

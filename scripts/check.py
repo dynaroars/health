@@ -664,15 +664,13 @@ def machine_snapshot(monitors: list[dict]) -> str:
   {table}
   <details id="install">
     <summary>Install or update monitoring on a lab server</summary>
-    <p>Unsure which account runs the heartbeat?
-    Check your current account without changing anything.</p>
-    <code id="check-command">curl -fsSL https://health.roars.dev/install.sh | sh -s -- --check</code>
-    <button type="button" data-copy="check-command" hidden>Copy check</button>
-    <p>To install, run once per server as the heartbeat owner, without sudo.
-    The installer detects the hostname and reuses the token from a standard cron entry.
+    <p>Run once per server without sudo.
+    The installer checks your account first.
+    If it detects a recent heartbeat from another account, it shows the username and stops.
+    Otherwise it reuses the token from a standard cron entry when available.
     For a new installation, ask the lab administrator for a repository token.</p>
     <code id="command">curl -fsSL https://health.roars.dev/install.sh | sh</code>
-    <button type="button" id="copy" data-copy="command" hidden>Copy installer</button>
+    <button type="button" id="copy" hidden>Copy installer</button>
     <p>Every five minutes, cron checks for signed updates and publishes hardware and usage statistics here.
     <a href="install.sh">Inspect the installer</a> or
     <a href="https://github.com/dynaroars/health#vpn-only-machines-heartbeat-monitors">read the setup instructions</a>.</p>
@@ -903,12 +901,12 @@ TLS Details:                   {tls_info_str}
   <script>
     const install = document.getElementById("install");
     if (location.hash === "#install" && install) install.open = true;
-    for (const copy of document.querySelectorAll("[data-copy]")) {{
-      if (!navigator.clipboard) continue;
+    const copy = document.getElementById("copy");
+    if (copy && navigator.clipboard) {{
       copy.hidden = false;
       copy.onclick = async () => {{
         try {{
-          await navigator.clipboard.writeText(document.getElementById(copy.dataset.copy).textContent);
+          await navigator.clipboard.writeText(document.getElementById("command").textContent);
           copy.textContent = "Copied";
         }} catch {{
           copy.textContent = "Select and copy manually";

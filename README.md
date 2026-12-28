@@ -124,20 +124,6 @@ monitors:
 
 ## VPN-only machines (heartbeat monitors)
 
-To check the current account without installing or changing anything, run
-
-```sh
-curl -fsSL https://health.roars.dev/install.sh | sh -s -- --check
-```
-
-The installer also checks the current account before making changes.
-If it finds no job, it reports the owner of the old log when available.
-A log can outlive a cron job, so verify the account before installing.
-A recent log belonging to another user stops installation to avoid a duplicate job.
-An administrator can check all local user crontabs on a server from a reviewed checkout with `sudo sh scripts/install.sh --check`.
-This check reports account names and counts without printing cron commands or credentials.
-It covers the standard heartbeat commands in user crontabs and skips system-wide cron files and custom wrappers.
-
 On Prime, Taco, Boba, Pizza, or Sushi, run the [installer](https://health.roars.dev/#install) once as the user who owns the existing cron job.
 Use a dedicated unprivileged account for a new installation.
 The server needs Python 3, curl, OpenSSL, flock, GNU timeout, and a running cron service.
@@ -145,6 +131,14 @@ The server needs Python 3, curl, OpenSSL, flock, GNU timeout, and a running cron
 ```sh
 curl -fsSL https://health.roars.dev/install.sh | sh
 ```
+
+The same command checks your account before installing.
+If your crontab has no matching job and another account has sent a heartbeat in the past 15 minutes, the installer prints that username and stops before requesting a token.
+It checks the owner and timestamp of the old log or an empty local marker (`/tmp/roars-health-<uid>`) refreshed after successful uploads.
+No username is sent to the dashboard.
+Missing or stale files cannot establish who owns a private crontab.
+For a read-only check, use `sh scripts/install.sh --check` in a local checkout.
+An administrator can use `sudo sh scripts/install.sh --check` to inspect standard jobs in local user crontabs.
 
 The installer detects the hostname and replaces the standard five-minute heartbeat entry after a successful upload.
 It recognizes both the inline token example and the job created by `scripts/setup-heartbeat.sh`.
