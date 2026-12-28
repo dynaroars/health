@@ -12,6 +12,7 @@ cat > "$HOME/crontab" <<'SH'
 #!/bin/sh
 case "$1" in
   -l) cat "$HOME/cron" ;;
+  -u) cat "$HOME/spool/$2" ;;
   -) cat > "$HOME/cron" ;;
   *) exit 1 ;;
 esac
@@ -26,9 +27,10 @@ cat > "$HOME/python3" <<'SH'
 #!/bin/sh
 set -eu
 if [ "$2" = - ]; then
-    sed 's/socket.gethostname()/"Prime.lab"/; s|^cron_path = "|cron_path = "'"$HOME"':|' > "$HOME/installer.py"
+    sed 's|/tmp/health-heartbeat.log|'"$HOME"'/old.log|; s|/var/spool/cron|'"$HOME"'/spool|; s/socket.gethostname()/"Prime.lab"/; s|^cron_path = "|cron_path = "'"$HOME"':|' > "$HOME/installer.py"
     grep -Fq "cron_path = \"$HOME:" "$HOME/installer.py"
-    /usr/bin/python3 -I "$HOME/installer.py"
+    shift 2
+    /usr/bin/python3 -I "$HOME/installer.py" "$@"
 else
     test "$GH_TOKEN" = test_token
     test "$3" = prime
@@ -44,12 +46,18 @@ printf 'GH_TOKEN=test_token\nREPO=dynaroars/health\n' > "$old/env"
 echo '1 2 * * * date' > "$HOME/cron"
 echo "*/5 * * * * set -a; . $old/env; set +a; /usr/bin/python3 $old/heartbeat.py prime >> /tmp/health-heartbeat.log 2>&1 # health-heartbeat" >> "$HOME/cron"
 cp "$HOME/cron" "$HOME/original"
+sh scripts/install.sh --check > "$HOME/result"
+grep -Fq "owner on prime: $(id -un)" "$HOME/result"
+test ! -e "$new"
+test ! -e "$HOME/runs"
+cmp "$HOME/original" "$HOME/cron"
 touch "$HOME/fail"
 if sh scripts/install.sh; then exit 1; fi
 cmp "$HOME/original" "$HOME/cron"
 rm "$HOME/fail"
 sh scripts/install.sh
 sh scripts/install.sh
+sh scripts/install.sh --check | grep -q '1 matching job'
 test "$(wc -l < "$HOME/cron")" -eq 2
 grep -q 'date$' "$HOME/cron"
 grep -q 'run.sh' "$HOME/cron"
@@ -69,3 +77,13 @@ test "$(cat "$new/token")" = test_token
 echo '*/5 * * * * python3 /opt/heartbeat.py prime --custom' > "$HOME/cron"
 if sh scripts/install.sh; then exit 1; fi
 grep -q custom "$HOME/cron"
+mkdir "$HOME/spool"
+cp "$HOME/original" "$HOME/spool/legacy"
+echo '*/5 * * * * GH_TOKEN=test_token python3 heartbeat.py prime' > "$HOME/spool/other"
+echo '# python3 heartbeat.py prime' > "$HOME/spool/inactive"
+cp "$HOME/spool/inactive" "$HOME/cron"
+sh scripts/install.sh --check | grep -q 'No heartbeat'
+sed 's/uid = os.geteuid()/uid = 0/' scripts/install.sh | sh -s -- --check > "$HOME/result"
+grep -q 'prime: legacy' "$HOME/result"
+grep -q 'prime: other' "$HOME/result"
+if grep -Eq 'test_token|inactive' "$HOME/result"; then exit 1; fi

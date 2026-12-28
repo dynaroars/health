@@ -124,6 +124,20 @@ monitors:
 
 ## VPN-only machines (heartbeat monitors)
 
+To check the current account without installing or changing anything, run
+
+```sh
+curl -fsSL https://health.roars.dev/install.sh | sh -s -- --check
+```
+
+The installer also checks the current account before making changes.
+If it finds no job, it reports the owner of the old log when available.
+A log can outlive a cron job, so verify the account before installing.
+A recent log belonging to another user stops installation to avoid a duplicate job.
+An administrator can check all local user crontabs on a server from a reviewed checkout with `sudo sh scripts/install.sh --check`.
+This check reports account names and counts without printing cron commands or credentials.
+It covers the standard heartbeat commands in user crontabs and skips system-wide cron files and custom wrappers.
+
 On Prime, Taco, Boba, Pizza, or Sushi, run the [installer](https://health.roars.dev/#install) once as the user who owns the existing cron job.
 Use a dedicated unprivileged account for a new installation.
 The server needs Python 3, curl, OpenSSL, flock, GNU timeout, and a running cron service.
