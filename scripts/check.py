@@ -663,7 +663,8 @@ def machine_snapshot(monitors: list[dict]) -> str:
             rows.append("<tr>" + "".join(cells) + "</tr>")
     if not rows:
         return ""
-    table = f"""
+    return f"""
+  <h2>Server snapshot</h2>
   <div class="snapshot">
     <table>
       <thead><tr>{headers}</tr></thead>
@@ -674,22 +675,6 @@ def machine_snapshot(monitors: list[dict]) -> str:
   Last seen is relative to the latest check.
   A dash means no reading.
   A GPU at 0% may still have memory in use.</small></p>"""
-    return f"""
-  <h2>Server snapshot</h2>
-  {table}
-  <details id="install">
-    <summary>Install or update monitoring on a lab server</summary>
-    <p>Run once per server without sudo.
-    The installer checks your account first.
-    If it detects a recent heartbeat from another account, it shows the username and stops.
-    Otherwise it reuses the token from a standard cron entry when available.
-    For a new installation, ask the lab administrator for a repository token.</p>
-    <code id="command">curl -fsSL https://health.roars.dev/install.sh | sh</code>
-    <button type="button" id="copy" hidden>Copy installer</button>
-    <p>Every five minutes, cron checks for signed updates and publishes hardware and usage statistics here.
-    <a href="install.sh">Inspect the installer</a> or
-    <a href="https://github.com/dynaroars/health#vpn-only-machines-heartbeat-monitors">read the setup instructions</a>.</p>
-  </details>"""
 
 
 def render_html(status: dict) -> str:
@@ -912,10 +897,28 @@ TLS Details:                   {tls_info_str}
 {machine_snapshot(monitors)}
 {incidents_html}
   <hr>
-  <p><small>Last updated: <time id="last-updated" datetime="{iso_str}">{fallback_str}</time></small></p>
+  <footer>
+    <small>Last updated: <time id="last-updated" datetime="{iso_str}">{fallback_str}</time></small>
+    <details id="install">
+      <summary>Install or update monitoring on a lab server</summary>
+      <p>Run once per server without sudo.
+      The installer checks your account first.
+      If it detects a recent heartbeat from another account, it shows the username and stops.
+      Otherwise it reuses the token from a standard cron entry when available.
+      For a new installation, ask the lab administrator for a repository token.</p>
+      <code id="command">curl -fsSL https://health.roars.dev/install.sh | sh</code>
+      <button type="button" id="copy" hidden>Copy installer</button>
+      <p>Every five minutes, cron checks for signed updates and publishes hardware and usage statistics here.
+      <a href="install.sh">Inspect the installer</a> or
+      <a href="https://github.com/dynaroars/health#vpn-only-machines-heartbeat-monitors">read the setup instructions</a>.</p>
+    </details>
+  </footer>
   <script>
     const install = document.getElementById("install");
-    if (location.hash === "#install" && install) install.open = true;
+    install.addEventListener("toggle", () => {{
+      if (install.open) install.scrollIntoView({{block: "nearest"}});
+    }});
+    if (location.hash === "#install") install.open = true;
     const copy = document.getElementById("copy");
     if (copy && navigator.clipboard) {{
       copy.hidden = false;

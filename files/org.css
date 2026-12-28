@@ -185,6 +185,28 @@ pre {
   font-weight: bold;
 }
 
+footer > small {
+  float: left;
+  margin-right: 1em;
+}
+
+#install summary {
+  width: fit-content;
+  margin-left: auto;
+  font-size: smaller;
+  font-weight: normal;
+}
+
+@media (max-width: 680px) {
+  #install summary {
+    clear: both;
+  }
+}
+
+#install p {
+  clear: both;
+}
+
 #command {
   user-select: all;
   overflow-wrap: anywhere;
