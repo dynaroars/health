@@ -16,41 +16,25 @@ GitHub Actions (every 5 min)                    VPN-only machines
   -> GitHub Pages (via Actions)  index.html + files/org.css
 ```
 
-## Why a separate `data` branch?
+## How the dashboard stores readings
 
-The dashboard needs history to compute 24h/7d/30d uptime, but a monitor that
-runs every 5 minutes must **not** create ~288 commits/day on `main` — that
-would drown out real commit history and bloat the repo you actually work in.
+The `data` branch holds the latest heartbeat for each machine, the current `status.json`, and 30 days of samples in `history.json`.
+The dashboard computes uptime and incidents from those samples.
+It never reads old Git commits.
 
-The chosen design: history lives as two small JSON files (`status.json`,
-`history.json`) on a dedicated, orphaned **`data` branch**, updated by a bot
-commit each run. `main` only ever contains code, so it stays clean. The
-`data` branch does accumulate one commit every 5 minutes, but that's fine —
-it's not a branch you browse or diff by hand, and old commits there cost
-nothing to ignore. GitHub Pages is deployed straight from a build
-artifact (`actions/upload-pages-artifact` + `actions/deploy-pages`), so
-there's no `gh-pages` branch either.
+Machines still send a heartbeat every five minutes through the GitHub Contents API.
+The first snapshot records the previous branch tip in `data/.baseline` to preserve all earlier commits.
+Each new snapshot has this same parent, so only the latest snapshot and subsequent heartbeats accumulate above it.
+The monitor fetches the current tree and its fixed parent with shallow Git fetches.
+The branch grows temporarily between checks.
+The number of uploads and scheduled workflow runs stays the same.
+No machine needs a new token or a cron change.
 
-**Tradeoffs considered and rejected:**
-- *Actions cache/artifacts as the store*: caches are evictable (7-day
-  default retention, LRU-evicted under storage pressure) and not meant for
-  durable data — a cache miss would silently reset all history.
-- *Committing history to `main`*: simplest to explain, but produces
-  hundreds of noisy commits/day exactly as the prompt says to avoid.
-- *External database (Supabase/Postgres/etc.)*: durable and query-friendly,
-  but it's a persistent external dependency — the opposite of "GitHub-only".
-
-Rolling retention (default 30 days) is enforced on every run in
-`scripts/check.py`, so `history.json` never grows without bound, and any
-monitor removed from `config/monitors.yml` has its history dropped on the
-next run.
-
-Because a VPN-only machine's `heartbeat.py` cron job writes directly to the
-`data` branch via the GitHub API — independently of, and possibly
-concurrently with, the scheduled check's own commit — the workflow's commit
-step retries with a rebase on a rejected (non-fast-forward) push instead of
-just failing. This was tested against a real race (a heartbeat landing
-between the workflow's fetch and its push) before being relied on.
+The workflow uses an explicit Git lease on `refs/heads/data` so a concurrent heartbeat makes the push fail.
+It then takes the latest tree and replaces only `data/history.json` and `data/status.json`.
+If another monitor changed either file, the workflow stops instead of overwriting that update.
+Keep force pushes enabled for the workflow on `data` only.
+Use `git fetch origin data` and `git show FETCH_HEAD:data/status.json` to inspect the current snapshot.
 
 ## Repository layout
 
@@ -60,6 +44,7 @@ config/monitors.yml             monitors to check (edit this to add/remove machi
 files/org.css                   single stylesheet (pure CSS, light/dark themes)
 scripts/check.py                the checker & pure HTML generator (stdlib + PyYAML only)
 scripts/heartbeat.py            run via cron ON a VPN-only machine to report it's alive
+scripts/publish-data.sh         publish a snapshot while preserving concurrent heartbeats
 scripts/requirements.txt        just PyYAML
 README.md                       this file
 ```
@@ -171,28 +156,15 @@ openssl dgst -sha256 -sign ~/.config/roars-health/signing.pem -out scripts/heart
 
 ## How the scheduled checks work
 
-`.github/workflows/monitor.yml` runs on a `*/5 * * * *` cron and on manual
-`workflow_dispatch`. Each run:
+`.github/workflows/monitor.yml` runs on pushes to `main`, on a five-minute schedule, and on manual dispatch.
+GitHub Actions serializes the monitor runs.
 
-1. Checks out `main` (code) and the `data` branch (history), as a git
-   worktree — creating `data` as an orphan branch on the very first run.
-2. Runs `scripts/check.py`, which checks every monitor concurrently, appends
-   one sample per monitor to `history.json`, prunes samples older than the
-   retention window, and generates `index.html`.
-3. Commits the updated `data/` files to the `data` branch (skipped if
-   nothing changed, which won't normally happen since `checked_at` always
-   changes, but the check exists for safety). If the push is rejected
-   because a heartbeat commit (see below) landed on `data` in the meantime,
-   it fetches, rebases, and retries (up to 3 times) instead of failing.
-4. Assembles `index.html` + `files/org.css` and deploys it to GitHub Pages
-   via `actions/upload-pages-artifact` + `actions/deploy-pages` — the current
-   recommended approach, which deploys from a build artifact instead of
-   pushing rendered HTML into a branch.
+1. Check out `main` and load the current `data` tree in a separate worktree.
+2. Check the monitors, append one sample per monitor, prune expired samples, and render the dashboard.
+3. Update alert issues and publish the data snapshot.
+4. Verify the collector signature and deploy the dashboard and installer to GitHub Pages.
 
-A `concurrency: group: status-monitor` block serializes runs so two
-overlapping executions (e.g. a manual run firing right as the scheduled one
-starts) can't race on the `data` branch push or on the Pages deployment —
-the second run queues instead of running in parallel.
+Run `bash tests/publish-data.sh` to exercise first publication, a concurrent heartbeat, and competing monitor updates in a temporary local repository.
 
 ## Custom domain
 

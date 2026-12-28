@@ -39,11 +39,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
-            git fetch origin data:data
-            git worktree add data-branch data
-          else
-            echo "no 'data' branch yet, creating an orphan one"
+            git fetch --no-tags --depth=1 origin refs/heads/data
+            git worktree add --detach data-branch FETCH_HEAD
+          elif [ "$?" -eq 2 ]; then
             git worktree add --orphan -b data data-branch
+          else
+            exit 1
           fi
           mkdir -p data-branch/data
 
@@ -58,33 +59,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/notify.py data-branch/data/status.json
 
-      - name: Commit updated history
+      - name: Publish the latest data snapshot
         working-directory: data-branch
-        run: |
-          git add data
-          if git diff --cached --quiet; then
-            echo "no changes to commit"
-            exit 0
-          fi
-          git commit -m "update status $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          # Machines pushing heartbeats (scripts/heartbeat.py) can land commits
-          # on this branch between our fetch and our push, so retry with a
-          # rebase instead of failing on a non-fast-forward push. All machines'
-          # crons fire on the same 5-minute boundary, so heartbeats arrive in a
-          # burst of a few seconds; back off with jitter to let it pass rather
-          # than retrying immediately into the same burst.
-          for attempt in 1 2 3 4 5 6; do
-            if git push origin data; then
-              exit 0
-            fi
-            delay=$(( attempt * 3 + RANDOM % 5 ))
-            echo "push rejected, retrying in ${delay}s after rebasing onto latest data (attempt $attempt)"
-            sleep "$delay"
-            git fetch origin data
-            git rebase origin/data
-          done
-          echo "::error::failed to push updated history after retries"
-          exit 1
+        run: bash ../scripts/publish-data.sh
 
       - name: Verify the collector with the installer key
         run: |
