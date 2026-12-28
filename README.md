@@ -146,7 +146,7 @@ Replace that file when the token expires.
 Every five minutes the job downloads the collector over HTTPS, verifies changed code with the installed public key, and keeps it only after a successful heartbeat.
 If an update fails, cron runs the last working copy.
 The first install trusts the website, so inspect the installer before running it if needed.
-The dashboard publishes host statistics, including NVIDIA GPU memory and utilization when `nvidia-smi` works, and space on the filesystem containing `/scratch` when present.
+The dashboard publishes host statistics, including NVIDIA GPU memory and utilization when `nvidia-smi` works, and free space on the root filesystem (`/`).
 After 15 minutes without a heartbeat, the next dashboard build marks the host offline and hides its snapshot.
 
 To uninstall, remove the line ending in `# roars-health <slug>` with `crontab -e`, delete that host's directory, and revoke its token if unused elsewhere.

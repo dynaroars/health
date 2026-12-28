@@ -47,9 +47,9 @@ def get_os_summary() -> str:
     return f"{platform.system()} ({machine})"
 
 
-def disk_usage(path: str) -> dict:
+def disk_usage() -> dict:
     try:
-        total_d, used_d, free_d = shutil.disk_usage(path)
+        total_d, used_d, free_d = shutil.disk_usage("/")
         return {
             "total_gb": round(total_d / (1024**3), 1),
             "used_gb": round(used_d / (1024**3), 1),
@@ -159,8 +159,7 @@ def get_system_telemetry() -> dict:
         "uptime": uptime_str,
         "load": load_avg,
         "cpu_count": cpu_count,
-        "disk": disk_usage("/"),
-        "scratch": disk_usage("/scratch"),
+        "disk": disk_usage(),
         "gpus": gpu_usage(),
         "mem": mem,
         "vpn": vpn,

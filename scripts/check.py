@@ -572,25 +572,12 @@ def format_duration(minutes: float) -> str:
     return f"{round(mins / (24 * 60))} days"
 
 
-def scratch_usage(ht: dict) -> dict:
-    disk = ht.get("scratch")
-    if isinstance(disk, dict) and all(
-        isinstance(disk.get(k), (float, int)) and 0 <= disk[k] <= 1e15
-        for k in ("pct", "free_gb")
-    ) and disk["pct"] <= 100:
-        return disk
-    return {}
-
-
 def monitor_warnings(m: dict) -> list[str]:
     """Problems worth flagging on a monitor that is still up."""
     warnings = []
     disk = (m.get("host_telemetry") or {}).get("disk")
     if disk and disk.get("pct", 0) >= DISK_WARN_PCT:
         warnings.append(f"disk {round(disk['pct'])}% full")
-    scratch = scratch_usage(m.get("host_telemetry") or {})
-    if m["status"] == "up" and scratch and scratch.get("pct", 0) >= DISK_WARN_PCT:
-        warnings.append(f"/scratch {round(scratch['pct'])}% full")
     tls = m.get("tls")
     if tls and tls.get("days_left") is not None and tls["days_left"] < TLS_WARN_DAYS:
         warnings.append(f"certificate expires in {tls['days_left']} days")
@@ -641,8 +628,9 @@ def machine_snapshot(monitors: list[dict]) -> str:
         if m["type"] != "heartbeat":
             continue
         ht = (m.get("host_telemetry") or {}) if m["status"] == "up" else {}
-        scratch = scratch_usage(ht)
-        disk = f"{scratch['free_gb']:,} GiB ({scratch['pct']}% used)" if scratch else "—"
+        disk = ht.get("disk") or {}
+        free_gb = disk.get("free_gb")
+        space = f"{free_gb:,} GiB" if isinstance(free_gb, (int, float)) else "—"
         age = m.get("heartbeat_age_s")
         seen = "Offline" if m["status"] != "up" else "—"
         if age is not None and m["status"] == "up":
@@ -658,7 +646,7 @@ def machine_snapshot(monitors: list[dict]) -> str:
             if isinstance(free, int) and isinstance(total, int) and 0 <= free <= total <= 10**12 and total:
                 memory = f"{free / 1024:.1f} / {total / 1024:.1f} GiB"
             util = f"{gpu['util']}%" if gpu.get("util") is not None else "—"
-            cells = [m["name"], model, memory, util, disk, seen]
+            cells = [m["name"], model, memory, util, space, seen]
             rows.append("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in cells) + "</tr>")
     if not rows:
         return ""
@@ -666,13 +654,11 @@ def machine_snapshot(monitors: list[dict]) -> str:
   <div class="snapshot">
     <table>
       <thead><tr><th>Server</th><th>GPU</th><th>VRAM free / total</th>
-        <th>GPU use</th><th>/scratch free</th><th>Heartbeat at check</th></tr></thead>
+        <th>GPU use</th><th>Free on /</th><th>Heartbeat at check</th></tr></thead>
       <tbody>{''.join(rows)}</tbody>
     </table>
   </div>
   <p><small>Missing readings appear as a dash. A GPU at 0% may still have memory in use.</small></p>"""
-    if not any("gpus" in (m.get("host_telemetry") or {}) for m in monitors):
-        table = "<p>Waiting for the first GPU and disk readings from the updated collector.</p>"
     return f"""
   <h2>GPU and disk snapshot</h2>
   {table}
