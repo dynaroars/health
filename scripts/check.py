@@ -623,11 +623,23 @@ def format_load_status(load: list[float] | None, cpu_count: int | None) -> tuple
 
 
 def machine_snapshot(monitors: list[dict]) -> str:
+    columns = [
+        ("Server", ""), ("CPU load", "1 min / CPUs"), ("RAM", "used / total"),
+        ("Free on /", ""), ("GPU", "ID · model"), ("VRAM", "free / total"),
+        ("GPU use", ""), ("Uptime", ""), ("Heartbeat", "at check"),
+    ]
+    headers = "".join(f'<th scope="col">{label}<small>{hint}</small></th>' for label, hint in columns)
     rows = []
     for m in monitors:
         if m["type"] != "heartbeat":
             continue
         ht = (m.get("host_telemetry") or {}) if m["status"] == "up" else {}
+        load, cpus = ht.get("load"), ht.get("cpu_count")
+        cpu = f"{load[0]:.2f} / {cpus}" if load and cpus else "—"
+        mem = ht.get("mem") or {}
+        used, capacity = mem.get("used_gb"), mem.get("total_gb")
+        ram = f"{used:,} / {capacity:,} GiB" if used is not None and capacity else "—"
+        uptime = ht.get("uptime") or "—"
         disk = ht.get("disk") or {}
         free_gb = disk.get("free_gb")
         space = f"{free_gb:,} GiB" if isinstance(free_gb, (int, float)) else "—"
@@ -646,21 +658,27 @@ def machine_snapshot(monitors: list[dict]) -> str:
             if isinstance(free, int) and isinstance(total, int) and 0 <= free <= total <= 10**12 and total:
                 memory = f"{free / 1024:.1f} / {total / 1024:.1f} GiB"
             util = f"{gpu['util']}%" if gpu.get("util") is not None else "—"
-            cells = [m["name"], model, memory, util, space, seen]
-            rows.append("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in cells) + "</tr>")
+            values = [m["name"], cpu, ram, space, model, memory, util, uptime, seen]
+            cells = []
+            for (label, hint), value in zip(columns, values):
+                title = f"{label} ({hint})" if hint else label
+                missing = ' class="missing"' if value == "—" else ""
+                cells.append(f'<td{missing} data-label="{title}">{escape(str(value))}</td>')
+            rows.append("<tr>" + "".join(cells) + "</tr>")
     if not rows:
         return ""
     table = f"""
   <div class="snapshot">
     <table>
-      <thead><tr><th>Server</th><th>GPU</th><th>VRAM free / total</th>
-        <th>GPU use</th><th>Free on /</th><th>Heartbeat at check</th></tr></thead>
+      <thead><tr>{headers}</tr></thead>
       <tbody>{''.join(rows)}</tbody>
     </table>
   </div>
-  <p><small>Missing readings appear as a dash. A GPU at 0% may still have memory in use.</small></p>"""
+  <p><small>Compare the one-minute load average with the number of logical CPUs.
+  A dash means no reading.
+  A GPU at 0% may still have memory in use.</small></p>"""
     return f"""
-  <h2>GPU and disk snapshot</h2>
+  <h2>Server snapshot</h2>
   {table}
   <details id="install">
     <summary>Install or update monitoring on a lab server</summary>

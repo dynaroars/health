@@ -177,17 +177,25 @@ pre {
   border-bottom: 1px solid #8886;
 }
 
+.snapshot th {
+  vertical-align: top;
+}
+
+.snapshot th small {
+  display: block;
+  font-weight: normal;
+}
+
+.snapshot td:first-child {
+  font-weight: bold;
+}
+
 #command {
   user-select: all;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 600px) {
-  body {
-    max-width: 94%;
-    overflow-wrap: anywhere;
-  }
-
+@media (max-width: 960px) {
   .snapshot table, .snapshot tbody {
     display: block;
   }
@@ -201,21 +209,58 @@ pre {
 
   .snapshot tr {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    padding: .5em 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .35em 1em;
+    padding: .6em 0;
     border-bottom: 1px solid #8886;
   }
 
   .snapshot td {
     padding: 0;
     border: none;
+    overflow-wrap: anywhere;
   }
 
-  .snapshot td:first-child { font-weight: bold; }
-  .snapshot td:nth-child(2) { grid-column: 1 / -1; }
-  .snapshot td:nth-child(3)::before { content: "Free VRAM "; }
-  .snapshot td:nth-child(4)::before { content: "GPU use "; }
-  .snapshot td:nth-child(5) { grid-column: 1 / -1; }
-  .snapshot td:nth-child(5)::before { content: "Free on / "; }
-  .snapshot td:last-child { grid-area: 1 / 2; }
+  .snapshot td.missing {
+    display: none;
+  }
+
+  .snapshot td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .85em;
+    opacity: .8;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    max-width: 94%;
+    overflow-wrap: anywhere;
+  }
+
+  .snapshot tr {
+    grid-template-columns: 1fr;
+    gap: .15em;
+  }
+
+  .snapshot td {
+    display: flex;
+    justify-content: space-between;
+    gap: .5em;
+    text-align: right;
+  }
+
+  .snapshot td::before {
+    flex-shrink: 0;
+    text-align: left;
+  }
+
+  .snapshot td:first-child {
+    font-size: 1.1em;
+  }
+
+  .snapshot td:first-child::before {
+    display: none;
+  }
 }
