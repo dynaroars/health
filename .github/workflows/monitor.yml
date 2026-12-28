@@ -26,12 +26,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Verify the collector with the installer key
-        run: |
-          sh -n scripts/install.sh
-          sed -n '/^-----BEGIN PUBLIC KEY-----$/,/^-----END PUBLIC KEY-----$/p' scripts/install.sh > "$RUNNER_TEMP/public.pem"
-          openssl dgst -sha256 -verify "$RUNNER_TEMP/public.pem" -signature scripts/heartbeat.sig scripts/heartbeat.py
-
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -91,6 +85,14 @@ jobs:
           done
           echo "::error::failed to push updated history after retries"
           exit 1
+
+      - name: Verify the collector with the installer key
+        run: |
+          python -m py_compile scripts/heartbeat.py
+          sh -n scripts/install.sh
+          sed -n '/^-----BEGIN PUBLIC KEY-----$/,/^-----END PUBLIC KEY-----$/p' scripts/install.sh > "$RUNNER_TEMP/public.pem"
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/public.pem" -signature scripts/heartbeat.sig scripts/heartbeat.py
+          if [ "$GITHUB_EVENT_NAME" = push ]; then sh tests/install.sh; fi
 
       - name: Assemble Pages site
         run: |

@@ -126,14 +126,17 @@ monitors:
 
 On Prime, Taco, Boba, Pizza, or Sushi, run the [installer](https://health.roars.dev/#install) once as the user who owns the existing cron job.
 Use a dedicated unprivileged account for a new installation.
-The server needs Python 3, curl, OpenSSL, flock, and a running cron service.
+The server needs Python 3, curl, OpenSSL, flock, GNU timeout, and a running cron service.
 
 ```sh
 curl -fsSL https://health.roars.dev/install.sh | sh
 ```
 
 The installer detects the hostname and replaces the standard five-minute heartbeat entry after a successful upload.
-It preserves unrelated cron entries and stops if it finds a custom heartbeat command.
+It recognizes both the inline token example and the job created by `scripts/setup-heartbeat.sh`.
+The old `~/.config/health-heartbeat/env` file stays in place for recovery.
+Rotate any token previously stored directly in cron because logs may contain it.
+The installer preserves unrelated cron entries and stops if it finds a custom heartbeat command.
 Check other accounts for older jobs to avoid duplicate uploads.
 A new installation prompts for a fine-grained GitHub token scoped to `dynaroars/health` with Contents read and write access.
 Protect `main` before distributing credentials because GitHub repository tokens can write to unprotected branches.

@@ -2,7 +2,7 @@
 # Keep the whole installation in one command so a truncated pipe cannot start it.
 set -eu
 install_health() {
-python3 - <<'PY'
+python3 -I - <<'PY'
 import getpass
 import os
 from pathlib import Path
@@ -16,7 +16,9 @@ os.umask(0o077)
 slug = socket.gethostname().split(".")[0].lower()
 if slug not in ("prime", "taco", "boba", "pizza", "sushi"):
     raise SystemExit(f"Unknown host {slug}. Run this on a ROARS server.")
-for tool in ("curl", "openssl", "crontab", "flock"):
+cron_path = "/usr/local/bin:/usr/bin:/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin"
+os.environ["PATH"] = cron_path
+for tool in ("python3", "curl", "openssl", "crontab", "flock", "timeout"):
     if not shutil.which(tool):
         raise SystemExit(f"Missing {tool}. Ask the server administrator to install it.")
 
@@ -29,21 +31,35 @@ def crontab():
 
 original = crontab()
 lines = []
-legacy = []
+old_dir = Path.home() / ".config" / "health-heartbeat"
+old_job = (rf"\*/5 \* \* \* \* set -a; \. {re.escape(str(old_dir))}/env; set \+a; "
+           rf"\S*/python3 {re.escape(str(old_dir))}/heartbeat\.py {slug} "
+           r">> /tmp/health-heartbeat\.log 2>&1 # health-heartbeat")
+legacy_token = ""
 marker = f"# roars-health {slug}"
 for line in original.splitlines():
-    if line.endswith(marker):
+    if line.startswith("*/5 * * * * sh ") and line.endswith(marker):
+        continue
+    if re.fullmatch(old_job, line):
+        # Parse the previous setup script's data without executing shell code.
+        settings = dict(field.split("=", 1) for field in
+                        (old_dir / "env").read_text().splitlines() if "=" in field)
+        if settings.get("REPO") != "dynaroars/health":
+            raise SystemExit("Existing heartbeat uses a different repository. Cron unchanged.")
+        legacy_token = settings.get("GH_TOKEN", "")
         continue
     if not line.lstrip().startswith("#") and re.search(r"\bheartbeat\.py\b", line):
         pattern = (
             r"\s*\*/5\s+\*\s+\*\s+\*\s+\*\s+"
-            r"(?:(?:GH_TOKEN|GITHUB_TOKEN|REPO)=\S+\s+)*"
-            r"(?:/\S*/)?python3\s+\S*heartbeat\.py\s+" + slug
+            r"(?:(?:(?:GH_TOKEN|GITHUB_TOKEN)=\S+|REPO=dynaroars/health)\s+)*"
+            r"(?:/\S*/)?python3\s+(?:\S*/)?heartbeat\.py\s+" + slug
             + r"(?:\s+>>?\s*\S+(?:\s+2>&1)?)?\s*"
         )
         if not re.fullmatch(pattern, line):
-            raise SystemExit("Custom heartbeat job found. Remove it with crontab -e before installing.")
-        legacy.append(line)
+            raise SystemExit("Custom heartbeat job found. Review it with crontab -e. Cron unchanged.")
+        match = re.search(r"\b(?:GH_TOKEN|GITHUB_TOKEN)=['\"]?([\w-]+)['\"]?\s", line)
+        if match:
+            legacy_token = match[1]
         continue
     lines.append(line)
 
@@ -52,42 +68,39 @@ directory.mkdir(parents=True, exist_ok=True)
 directory.chmod(0o700)
 os.chdir(directory)
 
-def save(name, content):
-    with tempfile.NamedTemporaryFile(mode="w", dir=".", delete=False) as f:
-        f.write(content)
-    os.replace(f.name, name)
-
-token = Path("token").read_text().strip() if Path("token").exists() else ""
-for line in legacy:
-    match = re.search(r"\b(?:GH_TOKEN|GITHUB_TOKEN)=['\"]?([\w-]+)['\"]?\s", line)
-    if match:
-        token = match[1]
+token = Path("token").read_text().strip() if Path("token").exists() else legacy_token
 if not token:
-    with open("/dev/tty", "w") as tty:
-        token = getpass.getpass("ROARS health repository token: ", stream=tty).strip()
+    try:
+        with open("/dev/tty", "w") as tty:
+            token = getpass.getpass("ROARS health repository token: ", stream=tty).strip()
+    except (OSError, EOFError):
+        raise SystemExit("Run the installer in an interactive terminal to enter the token.")
 if not token:
     raise SystemExit("A repository token is required.")
 
-save("public.pem", """\
+public_key = """\
 -----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/n+gcDPj5M+jvoY/TwAB6dRyoWw+
 daurBZ9MJERqjEWACJFUVnIeStWmrPNrHvFt2p06SFdwwwcAg1URWQnZTA==
 -----END PUBLIC KEY-----
-""")
-save("run.sh", r"""#!/bin/sh
+"""
+runner = f"""#!/bin/sh
+export PATH={cron_path}
+""" + r"""
 set -eu
 umask 077
 cd "$(dirname "$0")"
 exec 9>lock
-flock -n 9 || exit 1
+flock -w 15 9 || { echo "Another heartbeat is running." >&2; exit 1; }
 base=https://health.roars.dev
 fetch() {
     curl -qfsS --max-time 15 "$base/$1" -o "$2"
 }
 publish() {
-    GH_TOKEN="$token" REPO=dynaroars/health python3 -I "$1" "$(basename "$PWD")"
+    GH_TOKEN="$token" REPO=dynaroars/health timeout -k 5 110 python3 -I "$1" "$(basename "$PWD")" 9>&-
 }
-token=${INSTALL_TOKEN:-$(cat token)}
+token=$(cat token)
+[ -n "$token" ] || { echo "Missing heartbeat token." >&2; exit 1; }
 trap 'rm -f candidate.py candidate.sig' EXIT
 if fetch heartbeat.py candidate.py && ! cmp -s candidate.py heartbeat.py &&
    fetch heartbeat.sig candidate.sig &&
@@ -98,13 +111,23 @@ else
     test -f heartbeat.py || { echo "No working heartbeat available." >&2; exit 1; }
     publish heartbeat.py
 fi
-""")
+"""
 
-if subprocess.run(["sh", "./run.sh"], env=dict(os.environ, INSTALL_TOKEN=token)).returncode:
-    raise SystemExit("Heartbeat failed. Check the token and network. Cron unchanged.")
-if crontab() != original:
-    raise SystemExit("Crontab changed during setup. Run the installer again.")
-save("token", token + "\n")
+# Test a clean installation first, even when an older copy can still upload.
+with tempfile.TemporaryDirectory(dir=directory) as tmp:
+    stage = Path(tmp) / slug
+    stage.mkdir()
+    (stage / "public.pem").write_text(public_key)
+    (stage / "run.sh").write_text(runner)
+    (stage / "token").write_text(token + "\n")
+    result = subprocess.run(["/bin/sh", "./run.sh"], cwd=stage,
+                            env={"HOME": str(Path.home()), "PATH": cron_path})
+    if result.returncode:
+        raise SystemExit("Heartbeat failed. Check the token and network. Cron unchanged.")
+    if crontab() != original:
+        raise SystemExit("Crontab changed during setup. Run the installer again.")
+    for name in ("public.pem", "heartbeat.py", "token", "run.sh"):
+        os.replace(stage / name, name)
 lines.append(f'*/5 * * * * sh "$HOME/.local/share/roars-health/{slug}/run.sh" >/dev/null {marker}')
 subprocess.run(["crontab", "-"], input="\n".join(lines) + "\n", text=True, check=True)
 print(f"Installed on {slug}. Heartbeats and signed update checks run every five minutes.")

@@ -215,7 +215,7 @@ def check_heartbeat(monitor: dict, data_dir: str) -> dict:
         except Exception:
             pass
 
-    if not raw or "last_seen" not in raw:
+    if not isinstance(raw, dict) or "last_seen" not in raw:
         return {
             "status": "down",
             "latency_ms": None,
@@ -228,7 +228,11 @@ def check_heartbeat(monitor: dict, data_dir: str) -> dict:
 
     try:
         last_seen = datetime.fromisoformat(raw["last_seen"].replace("Z", "+00:00"))
+        if last_seen.tzinfo is None:
+            raise ValueError("missing heartbeat timezone")
         host_telemetry = raw.get("telemetry")
+        if not isinstance(host_telemetry, dict):
+            host_telemetry = {}
     except Exception as e:
         return {
             "status": "down",
@@ -568,13 +572,23 @@ def format_duration(minutes: float) -> str:
     return f"{round(mins / (24 * 60))} days"
 
 
+def scratch_usage(ht: dict) -> dict:
+    disk = ht.get("scratch")
+    if isinstance(disk, dict) and all(
+        isinstance(disk.get(k), (float, int)) and 0 <= disk[k] <= 1e15
+        for k in ("pct", "free_gb")
+    ) and disk["pct"] <= 100:
+        return disk
+    return {}
+
+
 def monitor_warnings(m: dict) -> list[str]:
     """Problems worth flagging on a monitor that is still up."""
     warnings = []
     disk = (m.get("host_telemetry") or {}).get("disk")
     if disk and disk.get("pct", 0) >= DISK_WARN_PCT:
         warnings.append(f"disk {round(disk['pct'])}% full")
-    scratch = (m.get("host_telemetry") or {}).get("scratch")
+    scratch = scratch_usage(m.get("host_telemetry") or {})
     if m["status"] == "up" and scratch and scratch.get("pct", 0) >= DISK_WARN_PCT:
         warnings.append(f"/scratch {round(scratch['pct'])}% full")
     tls = m.get("tls")
@@ -627,17 +641,21 @@ def machine_snapshot(monitors: list[dict]) -> str:
         if m["type"] != "heartbeat":
             continue
         ht = (m.get("host_telemetry") or {}) if m["status"] == "up" else {}
-        scratch = ht.get("scratch")
+        scratch = scratch_usage(ht)
         disk = f"{scratch['free_gb']:,} GiB ({scratch['pct']}% used)" if scratch else "—"
         age = m.get("heartbeat_age_s")
         seen = "Offline" if m["status"] != "up" else "—"
         if age is not None and m["status"] == "up":
             seen = f"{age // 60} min ago" if age >= 60 else "<1 min ago"
-        for gpu in ht.get("gpus") or [{}]:
+        gpus = ht.get("gpus")
+        if not isinstance(gpus, list):
+            gpus = []
+        valid = [g for g in gpus if isinstance(g, dict) and "index" in g and "name" in g]
+        for gpu in valid or [{}]:
             model = f"{gpu['index']} · {gpu['name']}" if gpu else "—"
             free, total = gpu.get("free_mib"), gpu.get("total_mib")
             memory = "—"
-            if free is not None and total:
+            if isinstance(free, int) and isinstance(total, int) and 0 <= free <= total <= 10**12 and total:
                 memory = f"{free / 1024:.1f} / {total / 1024:.1f} GiB"
             util = f"{gpu['util']}%" if gpu.get("util") is not None else "—"
             cells = [m["name"], model, memory, util, disk, seen]
@@ -777,7 +795,7 @@ Description:     {desc_str or 'n/a'}
 Hostname:        {escape(hostname_val)}
 Platform / OS:   {escape(os_val)}
 System Uptime:   {escape(uptime_val)}{escape(vpn_val)}
-Last Heartbeat:  {m.get('message', 'n/a')}
+Last Heartbeat:  {escape(str(m.get('message', 'n/a')))}
 
 === ⚡ Hardware & Resource Telemetry ===
 CPU Load (1m/5m/15m): {load_val}
@@ -828,7 +846,7 @@ Sparkline (24h):               {spark}
 === 🔒 TLS & Edge Fingerprint ===
 Description:                   {desc_str or 'n/a'}
 Target URL:                    {target_str}
-HTTP Status:                   {m.get('message', 'n/a')}
+HTTP Status:                   {escape(str(m.get('message', 'n/a')))}
 Server Header:                 {escape(server_str)}
 TLS Details:                   {tls_info_str}
 
